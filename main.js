@@ -27,6 +27,7 @@ const ayarlar = require("./ayarlar");
 const bildirim = require("./bildirim");
 const sayaclar = require("./sayaclar");
 const guncelleme = require("./guncelleme");
+const surum = require("./surum");
 
 // KASMA DÜZELTMESİ (1.3.2): Chromium'un Windows'taki "pencere örtülü mü"
 // hesabı (CalculateNativeWinOcclusion) bu pencere yapısında (gizli başlık
@@ -98,6 +99,7 @@ let depoUyanik = null;   // powerSaveBlocker kimliği
 let tepsi = null;
 let cikiliyor = false;
 let guncel = null;
+let surumTakip = null;
 let sayac = null;
 let yukleniyor = false;
 
@@ -251,6 +253,8 @@ function pencereAc() {
     }
   });
   anaPencere.on("closed", () => { anaPencere = null; });
+  // Yeni site sürümü bekliyorsa, pencere arka plana geçince hemen yenilenir.
+  for (const olay of ["blur", "hide", "minimize"]) anaPencere.on(olay, () => surumTakip?.uygula());
 
   const wc = panel();
   baglantilariYonet(wc);
@@ -610,6 +614,13 @@ if (!app.requestSingleInstanceLock()) {
       ses, taban: TABAN, pencere: () => anaPencere, tepsi: () => tepsi, degisti: baslikDurumu,
     });
     guncel = guncelleme.baslat({ ikon: IKON, onHazir: tepsiYenile });
+    surumTakip = surum.baslat({
+      ses, taban: TABAN,
+      hedefler: () => [
+        { pencere: anaPencere, wc: panel() },
+        { pencere: depoPencere, wc: depoPencere?.webContents ?? null },
+      ],
+    });
   });
 
   app.on("will-quit", () => globalShortcut.unregisterAll());
