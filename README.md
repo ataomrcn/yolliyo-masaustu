@@ -7,6 +7,7 @@ Yolliyo panelini (https://www.yolliyo.com/panel) Windows'ta kendi penceresinde a
 - Windows açılınca tepside başlar
 - Kendini günceller (GitHub Releases)
 - Siteye yeni sürüm çıkınca açık paneli kendisi yeniler (`/api/surum`, 5 dakikada bir; pencere arka plandayken ya da 2 dk boşta kalınca)
+- İki ekran kartlı dizüstülerde güçlü kartı kullanır (akıcı animasyon); tepsi → Performans menüsünden kapatılabilir
 
 ## Geliştirme
 

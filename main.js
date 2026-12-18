@@ -39,6 +39,9 @@ const surum = require("./surum");
 // Hesap kapatılınca her durumda "visible", ~145 kare, 10 ms.
 // Uygulama hazır olmadan (whenReady'den önce) verilmeli.
 app.commandLine.appendSwitch("disable-features", "CalculateNativeWinOcclusion");
+// AKICILIK (1.3.4): iki ekran kartı varsa güçlü olanı kullan (bkz. ayarlar.js).
+// Tek kartlı bilgisayarlarda etkisi yok. Bu da whenReady'den önce verilmeli.
+if (ayarlar.oku().gucluEkranKarti) app.commandLine.appendSwitch("force_high_performance_gpu");
 
 const TABAN = "https://www.yolliyo.com";
 const PANEL_URL = `${TABAN}/panel`;
@@ -547,6 +550,17 @@ function tepsiMenusu() {
         {
           label: "Açılışta Depo Ekranını aç (depo bilgisayarı)", type: "checkbox", checked: a.acilistaDepoEkrani,
           click: (m) => { ayarlar.yaz({ acilistaDepoEkrani: m.checked }); tepsiYenile(); },
+        },
+      ],
+    },
+    {
+      label: "Performans",
+      submenu: [
+        {
+          // Ekran kartı seçimi yalnız açılışta yapılabiliyor; uygulama yeniden başlar.
+          label: "Güçlü ekran kartını kullan (daha akıcı; dizüstüde pil daha çabuk biter)",
+          type: "checkbox", checked: a.gucluEkranKarti,
+          click: (m) => { ayarlar.yaz({ gucluEkranKarti: m.checked }); app.relaunch(); cik(); },
         },
       ],
     },
